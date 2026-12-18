@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wypiecz zysk – Mistrz gry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--frame:#7c514f;--paper:#ebe4e4;--sheet:#fefefe;--ink:#5b2a22;--mute:#8a6a66;--line:#b99a95;--up:#c62828;--down:#2e7d32;--wheat:#b98a4a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--frame:#4d302f;--paper:#3a2928;--sheet:#2a1d1c;--ink:#f3e3dc;--mute:#c4a49d;--line:#7c514f;--up:#ef6b66;--down:#6fc26f;--wheat:#d9a860;color-scheme:dark}}
+:root[data-theme="dark"]{--frame:#4d302f;--paper:#3a2928;--sheet:#2a1d1c;--ink:#f3e3dc;--mute:#c4a49d;--line:#7c514f;--up:#ef6b66;--down:#6fc26f;--wheat:#d9a860;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--frame);color:var(--ink);font-family:'Lato','Segoe UI',Tahoma,sans-serif;padding:10px}
+.sheet{max-width:1760px;margin:0 auto;background:var(--sheet);border-radius:18px;padding:12px 14px 14px}
+.serif{font-family:'Playfair Display',Georgia,'Times New Roman',serif;font-weight:900}
+header{text-align:center;flex:none;display:flex;flex-direction:column;justify-content:center;padding:0 10px}
+header .t{font-size:2rem;line-height:1;color:var(--ink);letter-spacing:-.5px}
+header .t span{display:inline}
+header .t span+span{margin-left:.25em}
+header .g{font-size:.62rem;letter-spacing:.3em;color:var(--mute);margin-top:2px;text-transform:uppercase}
+.wheat{display:block;margin:2px auto 0;width:56px;height:18px;color:var(--wheat)}
+.card{background:var(--paper);border:6px solid var(--frame);border-radius:20px;padding:12px;margin-bottom:14px;position:relative}
+.card::before{content:"";position:absolute;inset:4px;border:1px solid var(--line);border-radius:13px;pointer-events:none}
+.inner{position:relative;padding:6px 8px}
+.rule{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:.7rem;letter-spacing:.25em;text-transform:uppercase;font-weight:700;justify-content:center;margin:0 0 8px}
+.rule::before,.rule::after{content:"";flex:1;height:1px;background:var(--line)}
+.round{text-align:center}
+.round .n{font-size:2.4rem;line-height:1;color:var(--ink)}
+.round .n small{font-size:1.1rem;color:var(--mute);font-family:'Lato',sans-serif;font-weight:400}
+.half{color:var(--mute);margin-top:2px}
+.top{display:flex;gap:12px;align-items:stretch;margin-bottom:10px;flex-wrap:wrap}
+.top .card{flex:1;min-width:300px;margin-bottom:0;padding:6px 10px}
+.top .inner{padding:2px 6px}
+.top .round{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.round .rule{display:none}
+.round .n::before{content:"Runda ";font-size:.85rem;font-family:'Lato',sans-serif;font-weight:700;color:var(--mute);letter-spacing:.15em;text-transform:uppercase}
+.top .bar{flex:1;min-width:140px;margin-top:0}
+.bar{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin-top:12px}
+.bar i{height:8px;border-radius:2px;background:var(--line);opacity:.55}
+.bar i.done{background:var(--frame);opacity:1}
+.bar i.cur{background:var(--wheat);opacity:1}
+.bar i.he{margin-right:5px}
+.alert{background:var(--frame);color:#fff;border-radius:14px;padding:8px 12px;margin-bottom:10px;text-align:center}
+.alert b{font-family:'Playfair Display',Georgia,serif;font-size:1.25rem;display:block;margin-bottom:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(4,1fr)}}
+.p{text-align:center;padding:8px 6px 8px;background:var(--paper);border:5px solid var(--frame);border-radius:18px;position:relative}
+.p::before{content:"";position:absolute;inset:3px;border:1px solid var(--line);border-radius:12px;pointer-events:none}
+.p .nm{font-size:1.25rem;color:var(--ink);line-height:1.1;position:relative}
+.p .sw{display:block;width:34px;height:6px;border-radius:3px;margin:4px auto 4px;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.p .lb{display:none;font-size:.62rem;letter-spacing:.3em;color:var(--mute);font-weight:700;text-transform:uppercase}
+.p .pr{font-size:1.9rem;color:var(--ink);line-height:1.1}
+.p .pr small{font-family:'Lato',sans-serif;font-size:.85rem;font-weight:400;color:var(--mute)}
+.p .dl{font-weight:700;font-size:.9rem;margin-top:2px}
+.p.up .dl,.p.up svg{color:var(--up)}
+.p.down .dl,.p.down svg{color:var(--down)}
+.p.same .dl,.p.same svg{color:var(--mute)}
+.p.up{background:color-mix(in srgb,var(--up) 9%,var(--paper))}
+.p.down{background:color-mix(in srgb,var(--down) 10%,var(--paper))}
+.p svg{width:100%;height:18px;display:block;margin-top:2px}
+.qty{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;position:relative}
+.qty button{width:34px;height:34px;padding:0;border-radius:50%;font-size:1.4rem;line-height:1;background:var(--frame);color:#fff}
+.qty button.minus{background:transparent;color:var(--ink);border:2px solid var(--frame)}
+.qty .v{min-width:30px;font-size:1.3rem;color:var(--ink)}
+.p.has{box-shadow:0 0 0 3px var(--wheat)}
+.cart{position:sticky;bottom:8px;margin-top:10px;background:var(--frame);color:#fff;border-radius:16px;padding:8px 14px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.cart .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cart .lbl{font-size:.7rem;letter-spacing:.25em;text-transform:uppercase;opacity:.8;font-weight:700}
+.cart .tot{font-size:1.5rem;line-height:1.1}
+.cart .lines{font-size:.88rem;margin-top:8px;border-top:1px solid rgba(255,255,255,.25);padding-top:8px;display:grid;grid-template-columns:1fr auto;gap:2px 12px}
+.cart .lines span:nth-child(even){text-align:right;font-weight:700}
+.cart button{background:rgba(255,255,255,.18);padding:9px 12px;font-size:.85rem}
+.layout{display:flex;flex-direction:column;gap:14px}
+.colmain{min-width:0;flex:1}
+.news{background:var(--paper);border:6px solid var(--frame);border-radius:20px;padding:12px 16px 14px;position:relative}
+.news::before{content:"";position:absolute;inset:4px;border:1px solid var(--line);border-radius:13px;pointer-events:none}
+.news>*{position:relative}
+.news h2{margin:2px 0 8px;text-align:center;font-size:1.5rem;color:var(--ink)}
+.ni{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.ni .ic{font-size:1.6rem;line-height:1.2}
+.ni b{display:block;font-size:1.02rem;line-height:1.25;color:var(--ink)}
+.ni p{margin:3px 0 0;font-size:.9rem;line-height:1.4}
+.ni.old b{font-size:.95rem}
+.ni.old p{font-size:.85rem}
+.why{margin-top:6px!important;padding:6px 8px;border-radius:8px;background:color-mix(in srgb,var(--frame) 12%,transparent)}
+.why.up strong{color:var(--up)}
+.why.down strong{color:var(--down)}
+.news .note{font-size:.78rem;color:var(--mute);text-align:center;margin:8px 0 0}
+@media(min-width:960px){.layout{flex-direction:row;align-items:flex-start}.news{order:2;width:400px;flex:none;position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}.colmain{order:1}}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(30,15,12,.72);overflow:auto;padding:max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px))}
+.modal[hidden]{display:none}
+.mbox{max-width:1500px;margin:0 auto;background:var(--paper);color:var(--ink);border:6px solid var(--frame);border-radius:20px;padding:10px 16px 12px}
+.mhead{text-align:center;margin-bottom:6px}
+.mt{font-size:1.6rem;letter-spacing:.06em;color:var(--ink)}
+.msub{color:var(--mute);font-size:.85rem;margin-top:2px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:8px 0}
+@media(min-width:1100px){.mgrid{grid-template-columns:repeat(9,1fr)}}
+.mi{text-align:center;background:var(--sheet);border:2px solid var(--line);border-radius:14px;padding:8px 4px}
+.mi .sw{display:block;width:34px;height:6px;border-radius:3px;margin:0 auto 6px;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.mi .mn{font-size:1.05rem}
+.mi .mp{font-size:.8rem;color:var(--mute)}
+.msum{display:flex;gap:10px;flex-wrap:wrap;background:var(--frame);color:#fff;border-radius:14px;padding:8px 16px;margin:8px 0}
+.msum>div{flex:1;min-width:150px}
+.msum .cap{font-size:.72rem;opacity:.8}
+.msum .big{background:rgba(255,255,255,.16);border-radius:10px;padding:4px 10px}
+.msum .lbl{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;opacity:.8;font-weight:700}
+.msum .tot{font-size:1.5rem;line-height:1.15}
+.dn{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.92rem;margin-top:6px}
+.dn span:nth-child(even){text-align:right;font-weight:700}
+.cart .top{flex-wrap:wrap}
+.cart .pay{display:flex;flex-direction:column;gap:2px}
+.cart .pin{display:flex;align-items:center;gap:6px}
+.cart input{width:84px;font:inherit;font-size:1rem;font-weight:700;padding:3px 8px;border:1px solid rgba(255,255,255,.35);border-radius:8px;background:rgba(255,255,255,.1);color:#fff;-moz-appearance:textfield;appearance:textfield}
+.cart input::-webkit-outer-spin-button,.cart input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.cart input::placeholder{color:rgba(255,255,255,.45)}
+.cart input:focus{outline:2px solid var(--wheat);outline-offset:1px;background:rgba(255,255,255,.16)}
+.cart .pin span{font-size:.85rem;opacity:.75}
+.cart .chg{min-width:120px}
+.cart .chg .tot{font-size:1.15rem}
+.cart .top{gap:8px 22px}
+.cart .ok{color:#b9f6ca}.cart .lack{color:#ffcdd2}
+#tut{z-index:60}#lvl{z-index:70}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--frame)}
+.pk{display:inline-block;font-size:.78rem;font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--wheat) 28%,transparent);border-radius:8px;padding:2px 8px;margin-top:3px;position:relative}
+.pk2{font-size:.75rem;color:var(--mute);margin-top:2px;position:relative}
+.lv{display:block;width:100%;text-align:left;background:var(--sheet);color:var(--ink);border:3px solid var(--frame);border-radius:14px;padding:12px 16px;margin-top:10px}
+.lv span{font-size:1.3rem;display:block;color:var(--ink)}
+.lv small{font-size:.9rem;color:var(--mute);font-weight:400}
+.lv:hover{border-color:var(--wheat)}
+.row{display:flex;gap:8px;margin-top:8px}
+button{font:inherit;border:0;border-radius:12px;padding:13px;cursor:pointer;font-weight:700;color:#fff;background:var(--frame)}
+button.main{flex:1;font-size:1.1rem}
+button.sec{background:transparent;color:var(--ink);border:2px solid var(--frame)}
+button:disabled{opacity:.4;cursor:default}
+.legend{text-align:center;font-size:.8rem;color:var(--mute);margin-top:6px}
+.legend .u{color:var(--up);font-weight:700}.legend .d{color:var(--down);font-weight:700}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="top">
+  <header>
+    <div class="t serif"><span>Wypiecz</span><span>zysk</span></div>
+    <svg class="wheat" viewBox="0 0 70 22" fill="currentColor" aria-hidden="true"><path d="M2 18 Q35 8 68 4" stroke="currentColor" stroke-width="1.5" fill="none"/><ellipse cx="14" cy="13" rx="3" ry="6" transform="rotate(-40 14 13)"/><ellipse cx="24" cy="10" rx="3" ry="6" transform="rotate(-35 24 10)"/><ellipse cx="34" cy="8" rx="3" ry="6" transform="rotate(-30 34 8)"/><ellipse cx="44" cy="6" rx="3" ry="6" transform="rotate(-25 44 6)"/><ellipse cx="54" cy="4" rx="3" ry="6" transform="rotate(-20 54 4)"/></svg>
+    <div class="g">Gra logistyczna · Mistrz gry</div>
+  </header>
+
+  <div class="card"><div class="inner round">
+    <div class="rule">Runda</div>
+    <div class="n serif" id="rn"></div>
+    <div class="half" id="half"></div>
+    <div class="bar" id="bar"></div>
+  </div></div>
+  </div>
+
+  <div class="layout">
+  <aside class="news" id="news"></aside>
+  <div class="colmain">
+  <div id="alert"></div>
+
+  <div class="rule" style="margin:4px 2px 12px">Ceny surowców</div>
+  <div class="grid" id="grid"></div>
+  <div class="legend"><span class="d">▼ zielony = cena spadła</span> · <span class="u">▲ czerwony = cena wzrosła</span></div>
+
+  <div class="cart" id="cart"></div>
+
+  <div class="row" style="margin-top:10px">
+    <button class="sec" id="undo">↩ Cofnij</button>
+    <button class="main" id="next">Następna runda ➡</button>
+    <button class="sec" id="help">? Samouczek</button>
+    <button class="sec" id="reset">Nowa gra</button>
+  </div>
+  </div>
+  </div>
+</div>
+
+<div class="modal" id="lvl" hidden></div>
+<div class="modal" id="inv" hidden></div>
+<div class="modal" id="tut" hidden></div>
+
+<script>
+const STEP=20, MIN=40, INV_RATE=0.2;
+const MATS=[
+  {n:"Mąka",b:100,c:"#ffffff"},
+  {n:"Cukier",b:200,c:"#7ec8e3"},
+  {n:"Drożdże",b:100,c:"#ff0000"},
+  {n:"Masło",b:300,c:"#ffff00"},
+  {n:"Jajka",b:300,c:"#92d050"},
+  {n:"Borówki",b:400,c:"#d869d0"},
+  {n:"Czekolada",b:400,c:"#7b3f1d"},
+  {n:"Cynamon",b:400,c:"#ffa500"}
+];
+// Poziom 2: surowce krytyczne kupuje się w partiach (paletach)
+const PACK={0:4,1:3,4:2};
+function pack(i){return (typeof S!=="undefined"&&S&&S.level===2)?(PACK[i]||1):1;}
+const KEY="wypiecz-zysk-state-v2";
+let S;
+function fresh(){const h0=MATS.map(m=>m.b);const p=makePlan(h0,null);return {round:1,hist:[h0],plans:[p.prices],hints:[p.hints],level:null,inv:null,invOpen:false};}
+const WORKER=200;
+function newInv(){return {qty:MATS.map(()=>0),workers:0,done:[]};}
+function invCost(v,w){const pct=v*INV_RATE;const r=Math.ceil(Math.round(pct*100)/100/50)*50;return {pct,rounded:r,work:w*WORKER,total:r+w*WORKER};}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const s=JSON.parse(r);if(s&&s.hist&&s.hist.length&&!s.hist.some(h=>h.some(x=>x%20))){delete s.over;if(s.level===undefined&&s.hist.length>1)s.level=1;if(s.level===3)s.level=2;return s;}}}catch(e){}return fresh();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+// Zmiana ceny: od 20 do 200 w górę lub w dół (albo 0), zawsze wielokrotność 20 (cena też zawsze dzieli się przez 20).
+// Cena ma "pęd" (po wzroście częściej rośnie dalej) i delikatnie wraca w stronę ceny bazowej.
+const DELTAS=Array.from({length:21},(_,k)=>(k-10)*20); // od -200 do +200 co 20
+function nextPrices(cur,prev){
+  return cur.map((p,i)=>{
+    const base=MATS[i].b, max=base*3;
+    const last=prev?p-prev[i]:0, dev=p-base;
+    let w=[1,1,2,3,4,6,8,10,12,12,12,12,12,10,8,6,4,3,2,1,1]; // małe zmiany częste, duże rzadkie
+    if(last>0)w=w.map((x,k)=>DELTAS[k]>0?x*1.8:DELTAS[k]<0?x*.6:x*.8);
+    if(last<0)w=w.map((x,k)=>DELTAS[k]<0?x*1.8:DELTAS[k]>0?x*.6:x*.8);
+    if(dev>=100)w=w.map((x,k)=>DELTAS[k]<0?x*1.5:x);
+    if(dev<=-100)w=w.map((x,k)=>DELTAS[k]>0?x*1.5:x);
+    w=w.map((x,k)=>{const np=p+DELTAS[k];return(np<MIN||np>max)?0:x;});
+    let r=Math.random()*w.reduce((a,b)=>a+b,0),k=0;
+    while(k<w.length-1&&r>=w[k]){r-=w[k];k++;}
+    return p+DELTAS[k];
+  });
+}
+// Wieści z rynku: [ikona, nagłówek, treść, wyjaśnienie pokazywane po rundzie]
+const HINTS=[
+// 0 MĄKA
+{up:[
+["📊","Liczba opadania poniżej normy","Laboratoria zbożowe raportują, że spora część partii pszenicy ma obniżony parametr liczby opadania po deszczowych żniwach.","Niska liczba opadania oznacza porośnięte ziarno i dużą aktywność enzymów (amylaz). Taka pszenica nie nadaje się na mąkę piekarniczą, więc spada podaż i rośnie cena."],
+["🚢","Rośnie indeks frachtu masowców","Stawki za przewóz zbóż drogą morską rosną, a w terminalach zbożowych ustawiają się kolejki statków.","Wyższe koszty transportu i dłuższy lead time przenoszą się na cenę mąki (inflacja kosztowa, cost-push)."],
+["⚡","Nowa taryfa za energię dla przemysłu","Młynarze informują o wyższych rachunkach za prąd w nowym okresie rozliczeniowym.","Przemiał jest energochłonny. Wzrost kosztów zmiennych producenta trafia do ceny hurtowej."]],
+down:[
+["📈","Wzrost wskaźnika zapasów do zużycia","Agencje rolnicze podniosły szacunki zapasów zbóż na koniec sezonu.","Wysoki wskaźnik stocks-to-use oznacza nadpodaż. Przy stałym popycie cena spada."],
+["🛢️","Frachty lądowe w dół","Przewoźnicy zgłaszają puste kursy powrotne i obniżają stawki za tonę.","Niższy koszt dostawy do młyna zmniejsza koszt surowca i cenę mąki."],
+["🌾","Niska wilgotność ziarna przy odbiorze","Elewatory przyjmują zboże bez dosuszania i skracają czas rozładunku.","Brak dosuszania obniża koszt przygotowania ziarna, a szybszy rozładunek zwiększa przepustowość łańcucha dostaw."]]},
+// 1 CUKIER
+{up:[
+["🧪","Polaryzacja buraków: 21,4% mniej sacharozy","Laboratoria cukrowni notują wyraźnie niższą polaryzację próbek z pierwszych dostaw.","Polaryzacja to zawartość sacharozy w korzeniu. Mniej cukru z tony buraków oznacza niższy uzysk, mniejszą podaż i wyższą cenę."],
+["📜","Dyskusja o cłach na cukier trzcinowy","Komisja analizuje ograniczenie importu cukru spoza regionu.","Ograniczenie importu zmniejsza dostępność substytutu i podnosi ceny na rynku krajowym."],
+["🦠","Wirusowa żółtaczka buraka w uprawach","Plantatorzy zgłaszają żółknięcie liści na dużym obszarze.","Choroba obniża plon korzeni i ich cukrowość, więc zmniejsza podaż cukru."]],
+down:[
+["🍬","Plon korzeni powyżej średniej wieloletniej","Cukrownie zgłaszają wysokie wyniki w tonach z hektara.","Większy plon przy tym samym areale zwiększa podaż, a to obniża cenę."],
+["🌍","Brazylijskie zakłady przestawiają się z etanolu na cukier","Analitycy zauważają zmianę proporcji produkcji w Brazylii.","Duży światowy producent zwiększa podaż, spadają ceny referencyjne cukru."],
+["🥤","Podatek cukrowy ogranicza zamówienia producentów napojów","Wielcy odbiorcy przemysłowi zmniejszają kontrakty na cukier.","Spadek popytu przy niezmienionej podaży obniża cenę."]]},
+// 2 DROŻDŻE
+{up:[
+["🧫","Brakuje melasy w skupie","Producenci drożdży płacą więcej za melasę buraczaną i trzcinową.","Melasa jest pożywką do namnażania drożdży. Wyższy koszt surowca wejściowego podnosi cenę produktu. Zwróć uwagę, że to produkt uboczny cukrowni."],
+["❄️","Przerwa w łańcuchu chłodniczym","Przewoźnik zgłosił awarię agregatów w naczepach z towarem 2–8°C.","Drożdże prasowane wymagają stałej temperatury. Zerwanie łańcucha chłodniczego powoduje wycofanie partii i spadek podaży."],
+["🏭","Planowy postój fermentowni","Duży producent informuje o wyłączeniu linii na przegląd techniczny.","Okresowy brak mocy produkcyjnych zmniejsza krótkoterminową podaż."]],
+down:[
+["📦","Partie z krótkim terminem przydatności","Hurtownicy zalegają z zapasami i stosują zasadę FEFO przy wydawaniu towaru.","FEFO (first expired, first out) wymusza szybką sprzedaż towaru z końcówką terminu, często ze zniżką."],
+["🏗️","Otwarcie nowej fermentowni","Producent ogłosił zwiększenie mocy przerobowych o jedną trzecią.","Większa skala produkcji obniża koszt jednostkowy i zwiększa konkurencję."],
+["🍯","Nadwyżki melasy po kampanii cukrowniczej","Cukrownie sprzedają zapasy melasy poniżej średniej ceny.","Tańsza pożywka obniża koszt produkcji drożdży. Cukier i drożdże są powiązane łańcuchem dostaw."]]},
+// 3 MASŁO
+{up:[
+["🥛","Spadek zawartości tłuszczu w mleku po upałach","Skupy raportują niższy wskaźnik tłuszczu mlecznego w dostawach.","Masło ma około 82% tłuszczu. Mniej tłuszczu w mleku oznacza więcej mleka potrzebnego na kilogram masła, czyli wyższy koszt."],
+["📈","Wzrost w przetargu GDT","Wyniki globalnego przetargu Global Dairy Trade zaskoczyły rynek.","GDT jest benchmarkiem cen produktów mleczarskich. Wzrost notowań przenosi się na ceny hurtowe."],
+["🐄","Strefy ograniczeń w ruchu bydła","Weterynaria wprowadziła ograniczenia po wykryciu choroby niebieskiego języka.","Ograniczenia zmniejszają wolumen skupu mleka, a więc podaż masła."]],
+down:[
+["🌱","Szczyt sezonu laktacji","Mleczarnie mają nadwyżkę mleka i przerabiają ją na masło i mleko w proszku.","Sezonowość produkcji mleka powoduje okresową nadpodaż, a nadwyżkę przerabia się na produkty trwałe."],
+["🚫","Embargo importowe u jednego z odbiorców","Eksporterzy zawracają część kontenerów z maślanym ładunkiem.","Towar, który nie wyjeżdża, zostaje na rynku krajowym i obniża cenę."],
+["🧴","Cukiernie przechodzą na tłuszcze roślinne","Duzi odbiorcy przemysłowi zmieniają receptury z masła na margarynę.","Spadek popytu przemysłowego na masło obniża jego cenę."]]},
+// 4 JAJKA
+{up:[
+["🦠","Strefa ograniczeń HPAI","Powiatowy lekarz weterynarii wprowadził zakaz wywozu jaj z ferm.","Wykrycie wysoce zjadliwej grypy ptaków oznacza likwidację stad. Odbudowa stada trwa miesiące, więc podaż spada nagle."],
+["🐔","Przejście na chów bezklatkowy","Sieci handlowe wymagają zmiany systemu chowu, fermy przebudowują hale.","Niższa obsada kur na m² zmniejsza podaż i podnosi koszt jednostkowy."],
+["🌽","Pasza drożeje","Notowania kukurydzy i soi idą w górę.","Pasza to większość kosztów produkcji jaj. Wzrost kosztów hodowców przenosi się na cenę."]],
+down:[
+["📅","Koniec sezonu świątecznego","Popyt w sieciach handlowych wyraźnie spada po okresie szczytu.","Sezonowość popytu. Po szczycie popytu ceny się korygują."],
+["🌽","Tania pasza po dobrych zbiorach","Hodowcy zwiększają obsadę ferm, bo pasza kosztuje mniej.","Niższy koszt produkcji zachęca do zwiększania podaży."],
+["🐣","Nowe nioski wchodzą w okres nośności","Fermy odbudowują stada po poprzednich stratach i dostawy rosną.","Podaż reaguje na ceny z opóźnieniem (model pajęczyny). Hodowcy zwiększyli stada, gdy ceny były wysokie, i teraz jajek jest nadmiar."]]},
+// 5 BORÓWKI
+{up:[
+["🥶","Przymrozek w fazie kwitnienia","Sadownicy odnotowali obniżenie temperatury poniżej zera podczas kwitnienia.","Przymrozek niszczy kwiaty, a z nich zawiązują się owoce. Plon spada, a cena rośnie."],
+["🐝","Spadek liczebności zapylaczy","Plantatorzy zgłaszają niskie zapylenie krzewów.","Słabe zapylenie zmniejsza liczbę zawiązanych owoców."],
+["🧊","Brakuje mocy chłodniczych do pre-coolingu","Plantatorzy mają trudności z szybkim schłodzeniem owoców po zbiorze.","Owoce delikatne psują się szybko bez schłodzenia. Ograniczone zdolności chłodnicze zmniejszają ilość towaru nadającego się do sprzedaży."]],
+down:[
+["🫐","Zaawansowane wybarwianie owoców","Obserwacje fenologiczne: owoce przechodzą od zieleni przez różowy do granatu. Pierwsze zbiory ruszają szybciej.","Fenologia (stadium rozwoju roślin) pozwala przewidzieć termin podaży. Dojrzewanie owoców oznacza wzrost podaży w najbliższym czasie."],
+["❄️","Zapasy mrożonych borówek w chłodniach rosną","Importerzy zgłaszają niską rotację zapasów mrożonki.","Mrożonka jest substytutem świeżych owoców. Nadmierne zapasy obniżają ceny."],
+["✈️","Dostawy z półkuli południowej","Do portów dotarły chłodnie z owocami z Chile i Peru.","Import kontrsezonowy uzupełnia podaż i obniża cenę."]]},
+// 6 CZEKOLADA
+{up:[
+["🌴","Choroba obrzęku pędów kakaowca","Plantatorzy w Ghanie i Wybrzeżu Kości Słoniowej zgłaszają wycinkę zainfekowanych drzew.","Koncentracja produkcji w kilku krajach zwiększa ryzyko. Choroby zmniejszają plon, więc podaż spada."],
+["💱","Osłabienie złotego wobec dolara","Kakao jest wyceniane w dolarach amerykańskich, a kurs mocno się zmienił.","Surowce wyceniane w walucie obcej niosą ryzyko walutowe. Słabsza waluta krajowa oznacza wyższy koszt zakupu."],
+["📜","Wchodzą nowe regulacje o zerowej wylesieniowości","Importerzy muszą wykazać pochodzenie ziaren i certyfikaty.","Koszty zgodności (compliance) i śledzenia pochodzenia (traceability) podnoszą cenę końcową."]],
+down:[
+["🏗️","Wzrost zapasów kakao w magazynach portowych","Raporty z magazynów giełdowych pokazują większe zapasy ziarna.","Zapasy bufora zwiększają dostępność surowca na rynku."],
+["📉","Spadek przerobu ziarna kakaowego w kwartale","Dane z przetwórni wskazują słabszy popyt.","Przerób ziarna (grindings) jest wskaźnikiem popytu. Spadek przerobu oznacza mniejszy popyt i niższą cenę."],
+["🌦️","Sprzyjająca wilgotność gleby w głównym sezonie zbiorów","Plantatorzy raportują dobry stan strąków.","Dobre warunki agrometeorologiczne zwiększają plon i podaż."]]},
+// 7 CYNAMON
+{up:[
+["🌴","Opóźniony sezon monsunowy","Kora cynamonowca jest zbierana po deszczach, gdy łatwo odchodzi od pędu, a opady się opóźniają.","Okno zbioru jest krótkie i zależy od pogody. Opóźnienie zmniejsza podaż w danym okresie."],
+["🧪","Zaostrzenie limitów kumaryny","Importerzy przypraw odrzucają partie z kasji przekraczające normy UE.","Wyższy standard jakości zmniejsza ilość partii akceptowalnych na rynku, więc spada podaż."],
+["🚢","Zmiana trasy statków z Azji","Armatorzy omijają trudną trasę morską, co wydłuża czas tranzytu.","Dłuższy lead time i wyższy fracht zwiększają koszt dostawy przypraw."]],
+down:[
+["📦","Wysokie zapasy u dystrybutorów przypraw","Hurtownie zgłaszają nadmierne zapasy po poprzednich dużych zamówieniach.","To efekt byczego bicza (bullwhip effect). Odbiorcy zamawiali na zapas, teraz zapas zalega, a popyt na nowe dostawy spada."],
+["🌱","Nowe nasadzenia wchodzą w okres plonowania","Plantacje założone kilka lat temu zaczynają dawać plony.","Podaż reaguje z opóźnieniem względem decyzji inwestycyjnych, więc po latach rośnie."],
+["💱","Umocnienie złotego wobec dolara","Importerzy przypraw płacą dostawcom w dolarach.","Silniejsza waluta krajowa obniża koszt importu."]]}
+];
+const EXTRA=[{up:[
+["🐛","Wzrost zachorowań na fuzariozę kłosów","Laboratoria wykrywają podwyższony poziom mykotoksyn w ziarnie.","Partie przekraczające limity DON są niedopuszczone do przemiału, więc podaż zdatnego zboża spada."],
+["🧂","Słabszy gluten w próbkach pszenicy","Młyny zgłaszają gorsze parametry wypiekowe zbioru.","Niska jakość technologiczna zmusza do dopłat za lepsze partie albo do importu zboża jakościowego."],
+["🚛","Strajk przewoźników drogowych","Kierowcy blokują część tras, a zboże zalega w elewatorach.","Zakłócenie transportu wydłuża lead time i zawęża dostępność mąki u odbiorców."],
+["🌡️","Fala upałów w fazie nalewania ziarna","Agronomowie notują przedwczesne zasychanie łanów.","Stres cieplny skraca nalewanie ziarna, więc spada plon i masa tysiąca ziaren."],
+["🌊","Podtopienia na polach uprawnych","Część plantacji w dolinach rzek jest zalana.","Utrata areału zmniejsza podaż, a przy stałym popycie podnosi cenę."],
+["📢","Zakup interwencyjny zbóż przez państwo","Agencja skupuje zboże do rezerw.","Zakupy interwencyjne wycofują część zboża z rynku i podbijają cenę."],
+["🌐","Limity eksportu zbóż w kraju sąsiednim","Rząd ogłosił ograniczenie wywozu pszenicy.","Zmniejszenie światowej podaży eksportowej podnosi ceny referencyjne."],
+["💶","Wzrost cen nawozów azotowych","Rolnicy zapowiadają niższe dawki na kolejny sezon.","Niższe nawożenie obniża plon, a wyższe koszty uprawy trafiają do ceny zboża."],
+["🔧","Awaria wałków w głównym młynie regionu","Zakład obsługujący sieć piekarni wstrzymał produkcję.","Spadek mocy przerobowych ogranicza podaż mąki w krótkim okresie."],
+["📋","Duże kontrakty terminowe na eksport mąki","Zagraniczni importerzy podpisują wieloletnie umowy.","Popyt zagraniczny zmniejsza ilość mąki dostępnej na rynku krajowym."],
+["🏷️","Nowe wymogi dotyczące alergenów","Młyny muszą wydzielić linie przemiału i zainwestować w kontrolę.","Koszty zgodności i czystości zwiększają koszt jednostkowy."],
+["📦","Brakuje worków papierowych i palet","Dostawcy opakowań zgłaszają opóźnienia.","Wąskie gardło w opakowaniach spowalnia wysyłkę gotowego produktu."],
+["🔥","Wzrost cen gazu dla suszarni zbóż","Elewatory podnoszą opłaty za suszenie.","Droższe suszenie zwiększa koszt przygotowania ziarna do przemiału."],
+["🪙","Wzrost notowań pszenicy na giełdzie","Kontrakty terminowe rosną drugi tydzień z rzędu.","Ceny giełdowe są sygnałem oczekiwań rynku i szybko przenoszą się na ceny hurtowe."],
+["🦠","Szkodniki magazynowe w elewatorach","Wycofano partie zainfekowane wołkiem zbożowym.","Utylizacja zmniejsza zapasy dostępne dla młynów."],
+["📉","Spadek areału pszenicy","Rolnicy przechodzą na rzepak.","Mniejszy areał oznacza mniejszą podaż w kolejnym sezonie, a rynek reaguje już teraz."],
+["🛃","Dłuższe kontrole graniczne","Zboże importowane stoi na przejściach kilka dni dłużej.","Dłuższa odprawa wydłuża lead time i zwiększa koszty magazynowania w drodze."]],
+down:[
+["🌧️","Optymalne opady w fazie strzelania w źdźbło","Agronomowie szacują plony powyżej średniej.","Dobre warunki wegetacji zwiększają plon z hektara i podaż."],
+["📊","Wzrost areału pszenicy ozimej","Statystyki pokazują większy zasiew.","Większy areał oznacza większy wolumen zbiorów."],
+["🚚","Umowa ramowa na przewozy zbóż","Przewoźnicy dostali kontrakty długoterminowe i obniżają stawki.","Stabilny wolumen przewozów obniża stawkę jednostkową."],
+["🌍","Wzrost eksportu zbóż z regionu Morza Czarnego","Terminale pracują pełną parą, a ceny FOB spadają.","Większa podaż na rynku światowym obniża ceny referencyjne."],
+["🏭","Młyn uruchamia drugą zmianę","Zakład zwiększa moce przerobowe i oferuje promocje.","Lepsze wykorzystanie mocy produkcyjnych obniża koszt jednostkowy (efekt skali)."],
+["📉","Spadek sprzedaży pieczywa","Sieci handlowe zgłaszają niższą sprzedaż chleba.","Mniejsze zapotrzebowanie piekarni zmniejsza popyt na mąkę."],
+["🔄","Uwolnienie rezerw państwowych","Agencja sprzedaje zboże z zapasów interwencyjnych.","Zwiększona podaż z rezerw obniża cenę rynkową."],
+["💶","Tańsze nawozy i energia","Koszty uprawy spadają w nowym sezonie.","Niższe koszty produkcji pozwalają obniżyć cenę sprzedaży."],
+["🛰️","Dane satelitarne NDVI wskazują dobrą kondycję upraw","Analitycy podnoszą prognozy zbiorów.","Wskaźnik NDVI mierzy zieloność roślin i służy do wczesnej oceny plonów."],
+["🏪","Hurtownie redukują zapasy bezpieczeństwa","Magazyny wyprzedają mąkę z poprzedniej partii.","Zmniejszanie zapasów w kanale zwiększa chwilową podaż."],
+["🚆","Nowa linia kolejowa do portów","Skrócono czas przewozu zbóż z wnętrza kraju.","Krótszy lead time i niższe koszty transportu obniżają cenę dostawy."],
+["🌱","Odmiany pszenicy o wyższym plonie","Rolnicy wysiewają odmiany odporniejsze na choroby.","Wyższa odporność zmniejsza straty i zwiększa podaż."],
+["⚖️","Niższe składki ubezpieczenia upraw","Towarzystwa obniżają ceny po spokojnym sezonie.","Niższe koszty ryzyka trafiają do kosztów producenta."],
+["📦","Tańsze opakowania","Dostawcy papieru obniżają ceny worków.","Niższy koszt materiałów pomocniczych obniża koszt gotowej mąki."],
+["🌐","Zniesienie ceł na zboże z krajów partnerskich","Importerzy zwiększają zamówienia.","Mniejsze obciążenia celne zwiększają podaż i ograniczają cenę."],
+["🍞","Moda na dietę bezglutenową","Konsumenci kupują mniej pieczywa pszennego.","Spadek popytu konsumenckiego obniża popyt na mąkę."],
+["🧪","Wysoka jakość zbioru","Laboratoria potwierdzają dobrą liczbę opadania i zawartość glutenu.","Więcej zboża spełnia normy piekarskie, więc podaż mąki jakościowej rośnie."]]},
+{up:[
+["🌧️","Deszcze w czasie kopania buraków","Maszyny nie wjeżdżają na rozmokłe pola.","Opóźnione zbiory skracają kampanię i zwiększają straty polaryzacji w kopcach."],
+["🔥","Droższy węgiel i gaz dla cukrowni","Zakłady zgłaszają wyższe koszty energii cieplnej.","Odparowanie soku wymaga dużo ciepła, więc koszty energii podnoszą cenę cukru."],
+["🐛","Szkodniki korzeni: drutowce i śmietka","Plantatorzy zgłaszają uszkodzenia korzeni.","Szkodniki obniżają plon i jakość korzeni."],
+["🌡️","Ciepła jesień w kopcach buraków","Buraki przechowywane na polach tracą cukier.","Straty sacharozy podczas przechowywania zmniejszają uzysk."],
+["📜","Ograniczenie limitów produkcji cukru","Regulator zmniejszył dopuszczalne wolumeny wytwarzania.","Ograniczenie podaży przez regulacje podnosi cenę."],
+["🍭","Wzrost zamówień przemysłu cukierniczego","Producenci słodyczy zwiększają kontrakty.","Wzrost popytu przy stałej podaży podnosi cenę."],
+["🧬","Spadek areału buraków","Rolnicy przechodzą na kukurydzę i rzepak.","Mniej buraków oznacza mniejszą produkcję w kolejnej kampanii."],
+["🚢","Droższy fracht cukru z Azji","Importerzy zgłaszają wyższe stawki przewozu.","Drożyzna transportu podnosi koszt cukru z importu i ceny krajowe."],
+["⛈️","Susza hydrologiczna w głównym regionie uprawy","Poziom wód gruntowych jest niski.","Stres wodny zmniejsza plon korzeni."],
+["🛠️","Awaria dyfuzora w cukrowni","Jeden z zakładów zatrzymał ekstrakcję soku.","Wyłączenie mocy ogranicza podaż w krótkim okresie."],
+["💱","Wzrost kursu euro","Cukier jest rozliczany w euro.","Słabsza waluta krajowa podnosi koszt zakupu."],
+["🧴","Nowe normy jakości cukru białego","Producenci muszą zmodernizować rafinerie.","Koszty inwestycji w technologię są przenoszone na cenę."],
+["🌐","Limity eksportu cukru za granicą","Duży producent ogłosił ograniczenia wywozu.","Zmniejszenie światowej podaży eksportowej podnosi ceny referencyjne."],
+["🏦","Rośnie zapotrzebowanie na bioetanol","Część cukrowni przestawia produkcję na etanol.","Przeznaczenie surowca na etanol zmniejsza produkcję cukru spożywczego."],
+["📦","Brakuje opakowań i palet","Cukrownie zgłaszają opóźnienia pakowania.","Wąskie gardło w pakowaniu ogranicza wysyłkę."],
+["🧂","Sezonowy popyt przemysłu przetwórczego","Producenci dżemów i konserw zwiększają zakupy.","Sezonowy wzrost popytu przemysłowego podnosi cenę."],
+["📉","Najniższe od lat zapasy w hurtowniach","Raport branżowy pokazuje niski bufor.","Niskie zapasy bezpieczeństwa zwiększają wrażliwość ceny na wahania podaży."]],
+down:[
+["☀️","Słoneczna jesień sprzyja kumulacji sacharozy","Plantatorzy raportują dobre wartości polaryzacji.","Wysoka polaryzacja zwiększa uzysk cukru z tony buraków."],
+["🚜","Sprawny zbiór buraków","Kopanie zakończono przed pogorszeniem pogody.","Szybki zbiór zmniejsza straty i zwiększa podaż."],
+["🏭","Dłuższa kampania cukrownicza","Zakłady przerabiają buraki kilka tygodni dłużej.","Dłuższa kampania zwiększa roczną produkcję."],
+["🌍","Spadek cen cukru surowego na giełdzie","Notowania kontraktów spadły o kilka procent.","Ceny referencyjne wpływają na ceny hurtowe w całym łańcuchu."],
+["🇧🇷","Rekordowe zbiory trzciny cukrowej","Brazylia i Indie raportują wysokie plony.","Większa światowa podaż obniża ceny."],
+["📜","Zniesienie limitów produkcji cukru","Regulator zezwolił na zwiększenie wytwarzania.","Większa dozwolona podaż obniża cenę."],
+["🥗","Rosnąca popularność słodzików","Producenci żywności zastępują część cukru substytutami.","Zmiana receptur obniża popyt na cukier."],
+["🚢","Tańszy fracht kontenerowy","Stawki za przewóz kontenerów spadły.","Niższy koszt transportu obniża cenę importowanego cukru."],
+["💱","Umocnienie złotego wobec euro","Cukier jest rozliczany w euro.","Silniejsza waluta krajowa obniża koszt zakupu."],
+["⛽","Spadek cen energii dla cukrowni","Koszty ciepła technologicznego spadły.","Niższe koszty energii zmniejszają koszt produkcji."],
+["🧪","Nowa technologia dyfuzji","Cukrownie zgłaszają mniejsze straty w melasie.","Wyższy uzysk z tej samej ilości buraków zwiększa podaż."],
+["📦","Pełne magazyny producentów","Cukrownie nie mają miejsca na nową partię.","Presja na szybką sprzedaż obniża cenę."],
+["🏷️","Sieci renegocjują kontrakty","Odbiorcy wymuszają niższe ceny za wolumen.","Siła przetargowa dużych nabywców obniża cenę jednostkową."],
+["🍫","Spadek zamówień po sezonie","Producenci słodyczy ograniczają zapasy.","Sezonowy spadek popytu przemysłowego obniża cenę."],
+["🌱","Odmiana buraka o wysokiej cukrowości","Plantatorzy zwiększają jej udział.","Wyższa cukrowość to wyższy uzysk cukru."],
+["🛃","Zniesienie ceł na cukier z krajów partnerskich","Importerzy zwiększają dostawy.","Większa podaż importowa obniża ceny."],
+["📊","Rosnące zapasy końcowe w raportach","Analitycy podnoszą prognozy stocks-to-use.","Wyższy wskaźnik zapasów do zużycia oznacza nadpodaż."]]},
+{up:[
+["🌡️","Odchylenia temperatury fermentacji","Producent wycofał partię z powodu odchyleń procesu.","Nieprawidłowa temperatura obniża żywotność komórek i jakość drożdży."],
+["🧬","Kontaminacja szczepu produkcyjnego","Laboratorium wykryło obce mikroorganizmy.","Kontaminacja wymaga zatrzymania linii i dezynfekcji, więc podaż spada."],
+["⚡","Droższa energia w fermentowniach","Napowietrzanie fermentorów jest energochłonne.","Wyższy koszt energii przenosi się na cenę produktu."],
+["💧","Ograniczenia poboru wody przemysłowej","Zakłady muszą zmniejszyć zużycie wody.","Ograniczenie zasobów obniża produkcję."],
+["🚛","Brakuje kierowców transportu chłodniczego","Dystrybutorzy zgłaszają opóźnienia dostaw.","Niedobór transportu chłodniczego wydłuża lead time."],
+["🥖","Wzrost liczby piekarni rzemieślniczych","Nowe piekarnie zwiększają zamówienia.","Wzrost popytu przy stałych mocach podnosi cenę."],
+["📜","Zaostrzone normy higieniczne","Producenci muszą dostosować linie do nowych wymagań.","Koszty zgodności zwiększają koszt jednostkowy."],
+["🍯","Droższa melasa","Cukrownie sprzedają ją drożej, bo rośnie popyt na bioetanol.","Cena pożywki wpływa na koszt drożdży."],
+["🔥","Pożar magazynu surowców u producenta","Zakład ma ograniczone możliwości produkcyjne.","Awaria zmniejsza podaż w krótkim okresie."],
+["🌍","Wzrost eksportu drożdży do Afryki","Producenci przekierowują część produkcji.","Mniej towaru zostaje na rynku krajowym."],
+["🧊","Wysokie koszty chłodzenia magazynów","Dystrybutorzy podnoszą marże.","Koszty łańcucha chłodniczego zwiększają cenę końcową."],
+["🔬","Droższe dodatki do fermentacji","Sole mineralne i witaminy podrożały.","Wzrost kosztów materiałów pomocniczych podnosi cenę produktu."],
+["⏱️","Krótszy termin przydatności nowej partii","Producent zmienia opakowania, część towaru nie trafi do sprzedaży.","Krótszy termin zmniejsza dostępność w dalszym łańcuchu dostaw."],
+["👷","Niedobór wykwalifikowanych techników","Zakład ma problem z obsadą linii.","Brak kadry ogranicza wykorzystanie mocy produkcyjnych."],
+["🛃","Opóźnione dostawy szczepów z zagranicy","Importer wstrzymał wysyłkę materiału wyjściowego.","Długi lead time zaopatrzenia ogranicza zdolność produkcyjną."],
+["⛽","Droższy gaz dla suszarni","Suszenie drożdży suchych jest energochłonne.","Droższy nośnik energii zwiększa koszty produkcji."],
+["📈","Wzrost popytu na drożdże spirytusowe","Inne branże konkurują o te same moce produkcyjne.","Konkurencja o zasoby ogranicza podaż dla piekarni."]],
+down:[
+["⚙️","Modernizacja fermentorów","Producent zgłasza wyższy uzysk biomasy.","Wyższa wydajność obniża koszt jednostkowy."],
+["📦","Nadwyżki w magazynie centralnym","Producent musi zwolnić miejsce przed nową produkcją.","Presja zapasów skłania do obniżek."],
+["🏷️","Promocja wolumenowa u dostawców","Rabaty za zamówienia hurtowe.","Rabaty ilościowe wynikają z ekonomii skali w dystrybucji."],
+["🌍","Spadek eksportu drożdży","Odbiorcy zagraniczni ograniczają zamówienia.","Towar zostaje na rynku krajowym, więc podaż rośnie."],
+["🍯","Spadek cen melasy","Przetwórnie raportują nadmiar produktu ubocznego.","Tańsza pożywka obniża koszty produkcji."],
+["⚡","Tańsza energia dla przemysłu","Koszty energii w fermentowniach spadły.","Niższe koszty zmienne obniżają cenę."],
+["🏭","Nowy producent na rynku","Konkurencja zwiększa podaż.","Większa konkurencja obniża marże i ceny."],
+["🥖","Spadek wypieku w piekarniach","Mniejszy popyt na pieczywo ogranicza zamówienia drożdży.","Niższy popyt wtórny (pochodny) obniża cenę."],
+["🚛","Wolne moce transportu chłodniczego","Przewoźnicy konkurują o zlecenia.","Niższe koszty logistyki obniżają cenę końcową."],
+["📜","Uproszczona certyfikacja dostawców","Mniej formalności skraca czas zatwierdzania partii.","Mniejsze koszty administracyjne obniżają koszt."],
+["🔬","Szczep o wyższej aktywności fermentacyjnej","Piekarnie zużywają mniej drożdży na kilogram mąki.","Efektywniejszy produkt zmniejsza popyt na ilość."],
+["❄️","Stabilne temperatury w transporcie","Zmniejszono liczbę reklamacji.","Mniej strat w drodze to więcej towaru do sprzedaży."],
+["📊","Spadek cen biomasy drożdżowej na rynku paszowym","Rynek powiązany obniża ceny.","Korelacja z rynkami powiązanymi przenosi spadek na drożdże."],
+["🧾","Obniżka VAT na produkty spożywcze","Ceny hurtowe dostosowują się do niższej stawki.","Zmiany podatkowe wpływają na cenę."],
+["🔄","Optymalizacja tras dostaw","Dystrybutor skrócił czas dostaw.","Krótszy lead time zmniejsza koszty magazynowania."],
+["🧪","Ulepszona technologia suszenia","Producent zmniejszył zużycie gazu.","Niższe zużycie energii obniża koszt produkcji."],
+["🏪","Przejęcie hurtowni przez dużą sieć","Nowy właściciel renegocjuje ceny dostaw.","Konsolidacja zwiększa siłę przetargową nabywcy."]]},
+{up:[
+["🌡️","Fala upałów obniża wydajność krów","Hodowcy raportują niższą wydajność dobową.","Stres cieplny zmniejsza pobór paszy i produkcję mleka."],
+["🌽","Droższa pasza dla bydła","Notowania kukurydzy i śruty sojowej rosną.","Wyższe koszty żywienia obniżają opłacalność produkcji mleka i podaż."],
+["🐄","Likwidacja stad z powodu choroby","Weterynaria zleca ubój sanitarny.","Zmniejszenie pogłowia obniża podaż mleka w średnim okresie."],
+["💶","Wzrost cen mleka w skupie","Mleczarnie podnoszą stawki dla rolników.","Koszt surowca przenosi się na cenę masła."],
+["🛢️","Droższe paliwo dla cystern","Koszt zbioru mleka z gospodarstw rośnie.","Wyższe koszty logistyki zbioru podnoszą koszt produktu."],
+["🌍","Wzrost popytu z Azji na tłuszcze mleczne","Eksport masła rośnie.","Popyt zagraniczny zmniejsza dostępność krajową."],
+["📜","Nowe normy dobrostanu zwierząt","Hodowcy ponoszą koszty modernizacji obór.","Koszty inwestycji przenoszone są na cenę mleka."],
+["🧊","Droższe chłodnie","Magazyny chłodnicze podnoszą stawki.","Masło wymaga stałej niskiej temperatury, więc koszt łańcucha chłodniczego rośnie."],
+["🏭","Remont głównej mleczarni","Przerób mleka zmniejszony na kilka tygodni.","Czasowe ograniczenie mocy produkcyjnych zmniejsza podaż."],
+["📉","Najniższe od lat zapasy masła","Raporty wskazują niski bufor.","Niskie zapasy zwiększają wrażliwość cen."],
+["🍰","Sezon wypieków świątecznych","Popyt cukierni na masło rośnie.","Sezonowy wzrost popytu podnosi cenę."],
+["🦠","Zanieczyszczenie bakteriologiczne partii","Producent wycofuje część towaru z rynku.","Wycofania ograniczają podaż."],
+["🌧️","Mokre lato obniża jakość kiszonek","Gospodarstwa mają problem z paszą objętościową.","Gorsza jakość paszy obniża wydajność mleczną."],
+["💱","Osłabienie złotego wobec euro","Ceny produktów mleczarskich są powiązane z euro.","Słabsza waluta krajowa podnosi ceny w kraju."],
+["📦","Brakuje opakowań foliowych","Dostawcy opakowań mają opóźnienia.","Wąskie gardło w pakowaniu zmniejsza ilość gotowego towaru."],
+["🧑‍🌾","Małe gospodarstwa rezygnują z mleka","Statystyki wskazują spadek liczby dostawców.","Konsolidacja rynku zmniejsza podaż mleka w dłuższym okresie."],
+["📈","Droższa śmietana na rynku hurtowym","Śmietana jest surowcem do masła.","Wyższa cena surowca podnosi koszt masła."]],
+down:[
+["🌿","Wysoka jakość pasz objętościowych","Hodowcy zbierają dobrą kiszonkę.","Lepsze żywienie zwiększa wydajność i podaż mleka."],
+["🌽","Tania pasza po dobrych zbiorach","Koszty żywienia bydła spadają.","Niższe koszty produkcji obniżają cenę mleka i masła."],
+["🐄","Rośnie pogłowie krów","Hodowcy powiększają stada.","Większa liczba krów zwiększa podaż mleka."],
+["🏭","Nowa linia do masła w mleczarni","Zwiększone moce przerobowe regionu.","Większa podaż i konkurencja obniżają ceny."],
+["🧊","Tańsze chłodzenie","Tańsza energia obniża stawki za chłodnie.","Niższe koszty łańcucha chłodniczego obniżają cenę końcową."],
+["📉","Spadek notowań GDT","Wynik przetargu Global Dairy Trade był słaby.","Spadek cen światowych wpływa na ceny hurtowe."],
+["🌍","Spadek eksportu masła","Odbiorcy zagraniczni obniżają zamówienia.","Towar zostaje na rynku krajowym i zwiększa podaż."],
+["💱","Umocnienie złotego","Eksport mleczarski jest mniej opłacalny, a import tańszy.","Silniejsza waluta krajowa obniża ceny."],
+["🥛","Wzrost zawartości tłuszczu w mleku","Skup raportuje wyższy tłuszcz.","Mniej mleka potrzeba na kilogram masła."],
+["📦","Pełne zapasy masła w chłodniach","Magazyny zgłaszają zapełnienie.","Presja zapasów obniża ceny."],
+["🥗","Spadek popytu na tłuszcze zwierzęce","Rośnie moda na dietę roślinną.","Zmiana preferencji obniża popyt."],
+["🚛","Niższe koszty cystern","Tańsze paliwo obniża koszt zbioru mleka.","Mniejsze koszty logistyki obniżają koszt produktu."],
+["🏪","Sieć renegocjuje kontrakty","Duży odbiorca wymusza niższe ceny.","Siła nabywcy zmniejsza marżę producenta."],
+["🔄","Lepsza efektywność zmaślania","Mniejsze straty w procesie.","Wyższy uzysk z surowca obniża koszt jednostkowy."],
+["📜","Zniesienie ceł na import masła","Importerzy zwiększają dostawy.","Większa podaż importowa obniża ceny."],
+["🌧️","Dobre opady w sezonie wegetacyjnym","Pastwiska dobrze rosną.","Dobre żywienie zwiększa podaż mleka."],
+["🧈","Nadwyżka śmietanki","Mleczarnie mają jej dużo z produkcji serów.","Nadwyżka surowca obniża cenę produktu przetworzonego."]]},
+{up:[
+["🌡️","Upał obniża nośność kur","Fermy raportują mniejszą liczbę jaj.","Stres cieplny zmniejsza nośność i wagę jaj."],
+["🦠","Salmonella w fermie","Sanepid wycofuje partie jaj.","Wycofania i utylizacja zmniejszają podaż."],
+["🐔","Wymiana stad po cyklu produkcyjnym","Nioski kończą cykl, nowe nie osiągnęły pełnej nośności.","Cykl życia stada tworzy okresowe luki podaży."],
+["💶","Drożeje pakowanie i sortowanie jaj","Zakłady pakowania podnoszą stawki.","Wyższe koszty przetwarzania podnoszą cenę."],
+["🚛","Strajk transportowy","Jajka są towarem szybko psującym się.","Opóźnienia zmniejszają ilość towaru nadającego się do sprzedaży."],
+["🌍","Wzrost eksportu jaj","Importerzy szukają źródeł zastępczych.","Popyt zagraniczny zmniejsza podaż krajową."],
+["📜","Zakaz chowu klatkowego","Fermy muszą się przebudować i zmniejszyć obsadę.","Zmiana systemu zwiększa koszty i ogranicza podaż."],
+["🍰","Sezon wypieków","Popyt piekarni i cukierni rośnie.","Sezonowy wzrost popytu podnosi ceny."],
+["🌽","Droższy komponent paszowy","Koszty żywienia rosną.","Pasza stanowi główną część kosztów produkcji."],
+["⚡","Droższa energia w fermach","Wentylacja i ogrzewanie hal zużywają dużo prądu.","Wyższe koszty zmienne podnoszą cenę."],
+["📉","Niskie zapasy jaj w chłodniach","Raporty wskazują niski bufor.","Niski bufor zwiększa podatność cen na wahania."],
+["🧪","Dodatkowe wymogi jakościowe sieci","Odbiorcy żądają dodatkowych badań.","Koszty zgodności zwiększają cenę."],
+["🔬","Pozostałości środków dezynfekcyjnych","Partie jaj wyłączono ze sprzedaży.","Wycofania zmniejszają podaż."],
+["🐓","Ograniczenia przemieszczania drobiu","Strefy buforowe blokują dostawy.","Utrudnienia w logistyce zmniejszają dostępność."],
+["🧊","Awaria chłodni w centrum dystrybucyjnym","Część partii nie nadaje się do sprzedaży.","Utrata zapasów zmniejsza podaż."],
+["📈","Jaja jako źródło białka w modzie","Konsumenci zwiększają zakupy.","Wzrost popytu przy stałej podaży podnosi cenę."],
+["🧾","Przetwórstwo konkuruje o surowiec","Jaja płynne drożeją.","Konkurencja o surowiec z innych branż zwiększa cenę."]],
+down:[
+["🌤️","Łagodna pogoda sprzyja nośności","Fermy raportują wysoką nośność.","Dobre warunki zwiększają produkcję jaj."],
+["🌽","Tańsza pasza","Koszty żywienia spadły po dobrych zbiorach.","Niższe koszty produkcji obniżają cenę."],
+["🐔","Większa obsada kur","Hodowcy zwiększyli stada.","Większe stada zwiększają podaż."],
+["🚚","Tańszy transport","Przewoźnicy obniżają stawki.","Niższe koszty logistyki zmniejszają koszt dostawy."],
+["📉","Spadek eksportu jaj","Odbiorcy zagraniczni wstrzymali zamówienia.","Towar pozostaje na rynku krajowym."],
+["🧊","Przepełnione chłodnie","Producenci chcą zwolnić miejsce.","Presja zapasów obniża cenę."],
+["📜","Zniesienie ograniczeń w ruchu drobiu","Strefy buforowe zamknięto.","Odblokowanie logistyki zwiększa podaż."],
+["🥗","Zmiana diety konsumentów","Sieci notują mniejsze zakupy jaj.","Spadek popytu obniża cenę."],
+["🏭","Nowa duża ferma","Dodatkowy producent wchodzi na rynek.","Większa konkurencja obniża ceny."],
+["🏷️","Promocje sieci handlowych","Sieci przyciągają klientów tanimi jajkami.","Presja cenowa detalistów obniża ceny hurtowe."],
+["💱","Umocnienie złotego","Importowana pasza i składniki tanieją.","Niższe koszty importowanych nakładów obniżają cenę."],
+["🔄","Optymalizacja pakowania","Mniej strat i uszkodzeń.","Niższy odsetek odpadów zwiększa podaż."],
+["🌍","Wzrost importu jaj z krajów sąsiednich","Hurtownicy kupują taniej za granicą.","Większa podaż importowa obniża ceny."],
+["🧪","Szczepienia poprawiają zdrowotność stad","Mniej upadków i wycofań.","Mniejsze straty zwiększają podaż."],
+["⚡","Tańsza energia","Koszty ogrzewania i wentylacji maleją.","Niższe koszty zmienne obniżają cenę."],
+["📅","Okres po Wielkanocy","Popyt spada po szczycie.","Sezonowość popytu obniża ceny."],
+["📊","Wzrost zapasów końcowych na rynku jaj","Analitycy wskazują nadpodaż.","Nadpodaż obniża cenę."]]},
+{up:[
+["🌧️","Deszcz w czasie zbioru","Mokre owoce szybciej pleśnieją, część plantacji wstrzymała zbiór.","Wilgoć zwiększa straty pozbiorcze i ryzyko pleśni szarej, więc podaż spada."],
+["🐛","Muszka plamoskrzydła w sadach","Sadownicy zgłaszają uszkodzone owoce.","Szkodnik niszczy dojrzałe owoce i obniża ilość towaru handlowego."],
+["🧑‍🌾","Brakuje sezonowych zbieraczy","Plantacje nie mogą zebrać owoców na czas.","Ograniczona siła robocza zwiększa koszty zbioru ręcznego i opóźnia podaż."],
+["☀️","Poparzenia słoneczne owoców","Upały powodują miękkie, pomarszczone owoce.","Stres cieplny obniża jakość i odsetek owoców klasy handlowej."],
+["💧","Niedobór wody do nawadniania","Krzewy mają płytki system korzeniowy i są wrażliwe na suszę.","Borówka wymaga stałej wilgotności gleby, a susza obniża plon."],
+["🧪","Zbyt wysokie pH gleby","Część plantacji ma żółknące liście.","Borówka wymaga kwaśnej gleby (pH 4–5), a odchylenia obniżają plon."],
+["🚚","Opóźnienia w przewozie chłodniczym","Owoce czekają na rampach.","Krótki okres przydatności wymaga szybkiej dostawy, a straty zmniejszają podaż."],
+["🌍","Wzrost popytu eksportowego na świeże owoce","Zagraniczne sieci handlowe zwiększają zamówienia.","Popyt zagraniczny ogranicza dostępność krajową."],
+["🧊","Droższa energia w chłodniach","Przechowalnie podnoszą stawki.","Koszty chłodzenia zwiększają koszt jednostkowy."],
+["📦","Brakuje łubianek i pojemników","Producenci opakowań mają opóźnienia.","Wąskie gardło w opakowaniach spowalnia sprzedaż."],
+["📜","Zaostrzone limity pozostałości środków ochrony roślin","Część partii nie przechodzi badań.","Wycofane partie zmniejszają podaż."],
+["🌡️","Zbyt wczesne kwitnienie po łagodnej zimie","Kwiaty są narażone na późniejsze przymrozki.","Przesunięcia fenologiczne zwiększają ryzyko strat."],
+["🏞️","Spadek areału plantacji","Plantatorzy rezygnują z uprawy z powodu kosztów.","Mniejszy areał zmniejsza podaż w kolejnych sezonach."],
+["💱","Osłabienie złotego","Import owoców jest droższy.","Słabsza waluta krajowa podnosi koszt importowanych owoców."],
+["🍰","Sezon wypieków z owocami","Cukiernie zwiększają zamówienia.","Sezonowy wzrost popytu podnosi cenę."],
+["🦠","Zamieranie pędów na plantacjach","Plantatorzy usuwają porażone krzewy.","Choroby obniżają plon i ilość owoców."],
+["📉","Niskie zapasy mrożonki z poprzedniego sezonu","Przetwórnie nie mają bufora.","Brak substytutu w magazynach zwiększa presję na świeże owoce."]],
+down:[
+["🫐","Zbiory odmian wczesnych","Wczesne odmiany trafiają na rynek tydzień wcześniej.","Rozszerzenie okna zbiorów zwiększa podaż."],
+["☀️","Optymalne nasłonecznienie","Owoce osiągają wysoki poziom cukru.","Dobre warunki nasłonecznienia zwiększają plon i jakość."],
+["🧑‍🌾","Dostępni pracownicy sezonowi","Zbiór idzie sprawnie.","Wystarczająca siła robocza zmniejsza straty pozbiorcze."],
+["✈️","Dostawy z Peru i Chile","Importerzy zwiększają ofertę.","Import kontrsezonowy uzupełnia podaż."],
+["❄️","Duże zapasy mrożonych borówek","Przetwórnie zalegają z zapasami.","Substytut obniża ceny owoców świeżych."],
+["🚜","Zbiór maszynowy zwiększa wydajność","Plantacje kupują nowe kombajny.","Mechanizacja obniża koszt jednostkowy i zwiększa tempo zbioru."],
+["🌱","Nowe plantacje wchodzą w owocowanie","Krzewy sadzone kilka lat temu dają pierwsze plony.","Podaż rośnie z opóźnieniem względem nasadzeń."],
+["💱","Umocnienie złotego","Import i nakłady tanieją.","Silniejsza waluta obniża koszty."],
+["🚚","Sprawny transport chłodniczy","Skrócono czas dostaw.","Mniej strat w łańcuchu to więcej towaru."],
+["📉","Spadek eksportu","Odbiorcy zagraniczni ograniczają zamówienia.","Towar zostaje na rynku krajowym."],
+["🍓","Tanie maliny i truskawki","Ceny innych owoców jagodowych są niskie.","Substytuty obniżają popyt na borówki."],
+["🧪","Zbiory wysokiej jakości","Mniej owoców odrzuconych.","Wyższy odsetek towaru handlowego zwiększa podaż."],
+["🏷️","Promocje sieci handlowych","Detaliści obniżają ceny owoców.","Presja cenowa detalistów obniża ceny hurtowe."],
+["🌧️","Dobre opady w czasie wzrostu owoców","Owoce są duże.","Wyższa masa owoców zwiększa plon."],
+["📦","Tańsze opakowania","Cena łubianek spada.","Niższe koszty materiałów obniżają cenę."],
+["⚡","Tańsza energia dla chłodni","Koszty magazynowania spadły.","Niższe koszty łańcucha chłodniczego obniżają cenę."],
+["🔄","Szybsze sortownie","Szybsze sortowanie zmniejsza straty.","Mniejsze straty zwiększają dostępność."]]},
+{up:[
+["🌧️","Opady powyżej normy w okresie zbioru","Ziarna kakao trudno wysuszyć.","Wilgoć sprzyja pleśniom i obniża jakość ziarna."],
+["🐛","Czarna zgnilizna strąków","Plantacje zgłaszają utratę strąków.","Choroby grzybowe obniżają plon."],
+["🌍","Zamieszki w kraju produkcji kakao","Transport z plantacji jest utrudniony.","Ryzyko polityczne i zakłócenia logistyki zmniejszają podaż."],
+["💱","Wzrost kursu dolara","Kakao jest notowane w USD.","Droższy dolar zwiększa koszt zakupu (ryzyko walutowe)."],
+["📜","Wyższa gwarantowana cena skupu","Rząd kraju producenta podniósł cenę dla rolników.","Wzrost kosztu surowca przenosi się na cenę."],
+["🏭","Wzrost popytu na czekoladę w Azji","Konsumpcja rośnie.","Wzrost popytu przy stałej podaży podnosi cenę."],
+["🧊","Awaria magazynów w porcie","Część ziarna jest uszkodzona.","Straty zmniejszają podaż."],
+["🚢","Zator w porcie załadunkowym","Statki oczekują na załadunek.","Dłuższy lead time ogranicza dostępność."],
+["🌡️","Anomalie pogodowe w pasie uprawy","Plantacje notują suszę.","Anomalie pogodowe obniżają plony."],
+["📉","Niskie zapasy w magazynach giełdowych","Raporty wskazują spadek.","Niski bufor zapasów zwiększa zmienność cen."],
+["🍫","Droższe masło kakaowe","Przetwórnie podnoszą ceny półproduktu.","Koszt półproduktu wpływa na cenę gotowej czekolady."],
+["🧪","Wymóg badań na metale ciężkie","Partie przekraczające limity są odrzucane.","Wycofania zmniejszają podaż."],
+["🌴","Starzejące się plantacje","Stare drzewa dają mniejsze plony.","Spadek produktywności zmniejsza podaż."],
+["⚡","Droższa energia w przetwórniach","Prażenie i konszowanie są energochłonne.","Koszty zmienne rosną."],
+["🧑‍🌾","Rolnicy przechodzą na kauczuk","Kakao jest mniej opłacalne.","Spadek areału zmniejsza przyszłą podaż."],
+["📜","Cła na produkty kakaowe","Nowe cła zwiększają koszty importu.","Cła podnoszą cenę końcową."],
+["🍬","Popyt na czekoladę ciemną","Wymaga więcej kakao na produkt.","Większa zawartość kakao zwiększa zapotrzebowanie na surowiec."]],
+down:[
+["☀️","Korzystna pogoda w głównym zbiorze","Strąki dobrze dojrzewają.","Wyższy plon zwiększa podaż."],
+["🌴","Odmiany odporne na choroby","Plantatorzy zgłaszają mniejsze straty.","Mniejsze straty zwiększają podaż."],
+["🚢","Sprawna logistyka portowa","Czas załadunku skrócono.","Krótszy lead time poprawia dostępność."],
+["💱","Umocnienie złotego","Kakao jest notowane w USD.","Niższy kurs dolara obniża koszt zakupu."],
+["📉","Spadek cen kakao na giełdzie","Kontrakty terminowe spadają.","Sygnał cenowy przenosi się na ceny hurtowe."],
+["🍫","Spadek popytu na wyroby czekoladowe","Konsumenci ograniczają zakupy słodyczy.","Niższy popyt obniża cenę."],
+["🌍","Wzrost produkcji kakao w Ameryce Południowej","Ekwador zwiększa eksport.","Dywersyfikacja źródeł zaopatrzenia zwiększa podaż."],
+["📦","Rosnące zapasy w przetwórniach","Producenci wstrzymują zakupy.","Nadmiar zapasów obniża popyt."],
+["🧑‍🌾","Większy areał plantacji","Nowe nasadzenia wchodzą w owocowanie.","Podaż rośnie z opóźnieniem."],
+["⚡","Tańsza energia","Koszty przetwórstwa spadają.","Niższe koszty zmienne obniżają cenę."],
+["📜","Zniesienie ceł na kakao","Import tanieje.","Mniejsze obciążenia obniżają cenę."],
+["🏭","Wyższy uzysk w przetwórni","Modernizacja ogranicza straty.","Wyższa wydajność obniża koszt."],
+["🏷️","Rabaty wolumenowe dostawców","Hurtownicy rywalizują o klientów.","Rabaty ilościowe obniżają cenę."],
+["🔄","Optymalizacja transportu","Mniej pustych przebiegów.","Niższe koszty logistyczne obniżają cenę."],
+["🧪","Lepsza fermentacja ziarna","Mniej odrzutów.","Większy udział towaru handlowego zwiększa podaż."],
+["🌦️","Stabilne opady","Plantacje mają równe plony.","Stabilność plonów zmniejsza zmienność podaży."],
+["🍬","Mniej kakao w recepturach","Producenci zmniejszają jego zawartość.","Zmiana receptur obniża popyt."]]},
+{up:[
+["🌧️","Ulewy utrudniają zbiór kory","Pozyskanie i suszenie kory jest utrudnione.","Ograniczone okno zbioru zmniejsza podaż."],
+["🌀","Cyklon uszkodził plantacje","Zniszczenia na plantacjach są szeroko zakrojone.","Klęski żywiołowe zmniejszają plon i podaż."],
+["🧑‍🌾","Brakuje doświadczonych zbieraczy kory","Pozyskiwanie kory wymaga wprawy.","Niedobór wykwalifikowanej pracy ogranicza podaż."],
+["🚢","Droższy fracht kontenerowy","Stawki przewozu rosną.","Koszt transportu przenosi się na cenę."],
+["📜","Zaostrzone normy pestycydów","Część partii nie przechodzi badań.","Wycofania zmniejszają podaż."],
+["🌍","Popyt przemysłu spożywczego i farmaceutycznego rośnie","Konkurencja odbiorców zwiększa zakupy.","Wzrost popytu przy stałej podaży podnosi cenę."],
+["💱","Osłabienie złotego","Import przypraw jest droższy.","Słabsza waluta krajowa podnosi koszt zakupu."],
+["🧪","Fałszowanie kasją","Importerzy zaostrzają kontrole autentyczności.","Koszty weryfikacji rosną, a odrzucone partie zmniejszają podaż."],
+["🌴","Starzejące się drzewa i spadek plonów","Plantatorzy zgłaszają słabsze zbiory.","Spadek produktywności zmniejsza podaż."],
+["🏭","Awaria w zakładzie mielenia","Zakład ma przerwę w produkcji.","Spadek mocy produkcyjnych ogranicza podaż."],
+["📦","Brakuje kontenerów w porcie","Armatorzy zgłaszają niedobór.","Niedobór kontenerów wydłuża czas dostawy."],
+["🛃","Dłuższe kontrole fitosanitarne","Odprawa trwa dłużej.","Dłuższa odprawa zwiększa lead time."],
+["💶","Droższe nawozy","Koszty uprawy rosną.","Wyższe koszty produkcji trafiają do ceny."],
+["🔥","Pożar w magazynie przypraw","Część zapasów uległa zniszczeniu.","Utrata zapasów zmniejsza podaż."],
+["📉","Niskie zapasy w hurtowniach","Bufor jest wyczerpany.","Niskie zapasy zwiększają wrażliwość cen."],
+["⛽","Droższe paliwo","Koszt transportu lądowego rośnie.","Wyższe koszty logistyki podnoszą cenę."],
+["🪙","Spekulacyjny wzrost cen kontraktów","Fundusze kupują kontrakty na przyprawy.","Oczekiwania i spekulacja zwiększają ceny."]],
+down:[
+["☀️","Dobry sezon suszenia kory","Sprzyjająca pogoda ułatwia suszenie.","Mniej strat zwiększa podaż."],
+["🌴","Wzrost produkcji w Indonezji i Wietnamie","Alternatywni dostawcy zwiększają eksport.","Dywersyfikacja źródeł zwiększa podaż."],
+["🚢","Tańszy fracht","Stawki przewozu spadły.","Niższy koszt transportu obniża cenę."],
+["📦","Wysokie zapasy u hurtowników","Zalegają po poprzednich zamówieniach.","Presja zapasów obniża cenę."],
+["💱","Umocnienie złotego","Import przypraw tanieje.","Silniejsza waluta krajowa obniża koszty."],
+["🧑‍🌾","Dostępni zbieracze kory","Zbiór przebiega sprawnie.","Wystarczająca praca zwiększa podaż."],
+["🏷️","Promocje dostawców przypraw","Hurtownicy rywalizują o klientów.","Rabaty ilościowe obniżają cenę."],
+["📉","Spadek popytu na cynamon","Moda na wypieki przemija.","Niższy popyt obniża cenę."],
+["🍎","Substytucja innymi przyprawami","Producenci zastępują cynamon wanilią i kardamonem.","Zmiana receptur obniża popyt."],
+["🛃","Uproszczona odprawa celna","Czas oczekiwania skrócono.","Krótszy lead time obniża koszty."],
+["🔄","Optymalizacja tras","Mniej pustych przebiegów.","Niższe koszty logistyczne obniżają cenę."],
+["🧪","Lepsza jakość partii","Mniej odrzutów.","Wyższy udział towaru handlowego zwiększa podaż."],
+["⚡","Tańsza energia mielenia","Koszty przetwórstwa spadają.","Niższe koszty zmienne obniżają cenę."],
+["🌱","Zwiększenie areałów","Nowe nasadzenia dojrzewają.","Podaż rośnie z opóźnieniem."],
+["📜","Zniesienie ceł","Import przypraw tanieje.","Mniejsze obciążenia obniżają cenę."],
+["🏭","Nowy młyn przypraw","Moce przerobowe rosną.","Większa konkurencja obniża ceny."],
+["📊","Wzrost stocks-to-use w raportach przypraw","Analitycy wskazują nadpodaż.","Wyższy wskaźnik zapasów do zużycia oznacza nadpodaż."]]}];
+EXTRA.forEach((e,i)=>{HINTS[i].up.push(...e.up);HINTS[i].down.push(...e.down);});
+function makePlan(cur,prev){
+  const nxt=nextPrices(cur,prev);
+  // wieści tylko o surowcach, których cena naprawdę się zmieni, i zgodne z kierunkiem zmiany
+  const idx=MATS.map((_,i)=>i).filter(i=>nxt[i]!==cur[i]).sort(()=>Math.random()-.5).slice(0,3);
+  const hints=idx.map(i=>{
+    const d=nxt[i]>cur[i]?"up":"down";
+    const o=HINTS[i][d];
+    const h=o[Math.floor(Math.random()*o.length)];
+    return {m:i,d,i:h[0],t:h[1],x:h[2],w:h[3]};
+  });
+  return {prices:nxt,hints};
+}
+function spark(vals,max){
+  const w=100,h=26,n=vals.length;
+  if(n<2)return `<svg viewBox="0 0 ${w} ${h}"></svg>`;
+  const pts=vals.map((v,i)=>`${(i/(n-1))*w},${h-2-((v-MIN)/(max-MIN))*(h-4)}`).join(" ");
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke" opacity=".7"/></svg>`;
+}
+function render(){
+  if(!S.cart||S.cart.length!==MATS.length){S.cart=MATS.map(()=>0);S.paid="";}
+  const r=S.round, cur=S.hist[S.hist.length-1], prev=S.hist.length>1?S.hist[S.hist.length-2]:null;
+  document.getElementById("rn").innerHTML=`${r}`;
+  const pos=((r-1)%6)+1;
+  document.getElementById("half").textContent=`Półrocze ${Math.ceil(r/6)} · runda ${pos} z 6 · poziom aplikacji ${S.level||1}`;
+  document.getElementById("bar").innerHTML=Array.from({length:6},(_,i)=>{
+    const k=i+1;return `<i class="${k<pos?"done":k===pos?"cur":""}"></i>`;}).join("");
+  document.getElementById("alert").innerHTML=(r%6===0)
+    ?`<div class="alert"><b>Koniec półrocza: inwentaryzacja</b>Czas policzyć stany magazynowe i rozliczyć się.<br><button id="openinv" style="margin-top:10px;background:#fff;color:#5b2a22">Otwórz inwentaryzację</button></div>`:"";
+  document.getElementById("grid").innerHTML=MATS.map((m,i)=>{
+    const p=cur[i], d=prev?p-prev[i]:0;
+    const cls=d>0?"up":d<0?"down":"same";const pk=pack(i);
+    const txt=prev?(d>0?`▲ +${d} zł`:d<0?`▼ −${-d} zł`:"= bez zmian"):"cena bazowa";
+    return `<div class="p ${cls}${S.cart[i]?' has':''}">
+      <div class="nm serif">${m.n}</div>
+      <span class="sw" style="background:${m.c}"></span>
+      <div class="lb">Cena</div>
+      <div class="pr serif">${p} <small>zł</small></div>
+      <div class="dl">${txt}</div>
+      ${pk>1?`<div class="pk">📦 paleta ${pk} szt. = ${pk*p} zł</div>`:""}
+      ${spark(S.hist.map(h=>h[i]),m.b*3)}
+      <div class="qty"><button class="minus" data-i="${i}" data-d="-1" aria-label="Odejmij ${m.n}" ${S.cart[i]?'':'disabled'}>−</button><span class="v serif">${S.cart[i]}</span><button data-i="${i}" data-d="1" aria-label="Dodaj ${m.n}">+</button></div>${pk>1?`<div class="pk2">${S.cart[i]/pk} pal. po ${pk} szt.</div>`:""}</div>`;}).join("");
+  let total=0,lines="";
+  MATS.forEach((m,i)=>{const q=S.cart[i],pk=pack(i);if(q){const s=q*cur[i];total+=s;lines+=`<span>${m.n} ${q} szt.${pk>1?` (${q/pk} pal.)`:""} × ${cur[i]} zł</span><span>${s} zł</span>`;}});
+  document.getElementById("cart").innerHTML=`<div class="top"><div><div class="lbl">Koszyk · razem</div><div class="tot serif">${total} zł</div></div>
+    <div class="pay"><label class="lbl" for="paid">Gracz płaci</label><div class="pin"><input id="paid" type="number" inputmode="numeric" min="0" step="10" placeholder="0" value="${S.paid??""}"><span>zł</span></div></div>
+    <div class="chg" id="chg">${chgHTML(total)}</div>
+    <button id="clr" ${total||S.paid?'':'disabled'}>Wyczyść</button></div>${lines?`<div class="lines">${lines}</div>`:""}`;
+  const hs=S.hints[r-1]||[], ph=r>1?(S.hints[r-2]||[]):[];
+  const item=(h,c)=>`<div class="ni ${c}"><div class="ic">${h.i}</div><div><b class="serif">${h.t}</b><p>${h.x}</p>${c?`<p class="why ${h.d}"><strong>${h.d==='up'?'▲ '+MATS[h.m].n+': cena wzrosła':'▼ '+MATS[h.m].n+': cena spadła'}.</strong> ${h.w}</p>`:""}</div></div>`;
+  document.getElementById("news").innerHTML=`<h2 class="serif">Wieści z rynku</h2><div class="rule">Runda ${r}</div>`
+    +(hs.length?hs.map(h=>item(h,"")).join("")+`<p class="note">Czy umiesz rozpoznać, co z tego wpłynie na ceny w kolejnej rundzie? Wyjaśnienia pojawią się w następnej rundzie.</p>`:`<p class="note">Brak wieści w tej rundzie.</p>`)
+    +(ph.length?`<div class="rule" style="margin-top:12px">Rozwiązanie z poprzedniej rundy</div>`+ph.map(h=>item(h,"old")).join(""):"");
+  document.getElementById("undo").disabled=S.hist.length<2;
+  const mo=document.getElementById("inv");
+  if(S.invOpen&&S.inv){mo.hidden=false;mo.innerHTML=invHTML(cur);}
+  else{mo.hidden=true;mo.innerHTML="";}
+  const lm=document.getElementById("lvl");
+  if(!S.level){lm.hidden=false;lm.innerHTML=lvlHTML();}else{lm.hidden=true;lm.innerHTML="";}
+  const tm=document.getElementById("tut"), tutOn=!!S.level&&typeof S.tut==="number";
+  if(tutOn){tm.hidden=false;tm.innerHTML=tutHTML();}else{tm.hidden=true;tm.innerHTML="";}
+  document.body.style.overflow=(!S.level||tutOn||(S.invOpen&&S.inv))?"hidden":"";
+  save();
+}
+function chgHTML(total){
+  const raw=S.paid;if(raw===""||raw==null||isNaN(Number(raw)))return `<div class="lbl">Reszta</div><div class="tot serif">–</div>`;
+  const d=Number(raw)-total;
+  return d>=0?`<div class="lbl">Reszta do wydania</div><div class="tot serif ok">${d} zł</div>`
+             :`<div class="lbl">Brakuje</div><div class="tot serif lack">${-d} zł</div>`;
+}
+function tutSlides(){
+  const pal=S.level===2?" Na tym poziomie mąkę kupuje się po 4 szt., cukier po 3 szt., a jajka po 2 szt. (lub ich wielokrotność), a przy takim surowcu jest plakietka z ceną całej palety.":"";
+  return [
+  ["🥐","Witaj w panelu mistrza gry","Aplikacja pilnuje rund i pokazuje aktualne ceny wszystkich surowców. Półrocze to 6 rund, a gra nie ma limitu rund."],
+  ["📈","Ceny surowców","W każdej rundzie cena zmienia się o wielokrotność 20 zł (od 20 do 200 zł w górę lub w dół, czasem wcale). Zielony kolor oznacza spadek ceny, czerwony wzrost. Mały wykres pokazuje historię."],
+  ["🗞️","Wieści z rynku","W panelu „Wieści z rynku” są podpowiedzi, co zmieni ceny w następnej rundzie. Nie o każdym surowcu są wieści. W kolejnej rundzie pod spodem pojawia się rozwiązanie i wyjaśnienie."],
+  ["🧺","Koszyk i reszta","Przyciski + i − przy surowcu dodają zakupy do koszyka, a suma jest na dole ekranu. Wpisz, ile gracz płaci, a zobaczysz resztę."+pal],
+  ["🧾","Następna runda i inwentaryzacja","„Następna runda” losuje nowe ceny i czyści koszyk, a „Cofnij” wraca o rundę. Co 6. rundę otwiera się inwentaryzacja: każdy gracz zaznacza stany, koszt to 20% wartości zapasów (w górę do 50 zł) plus 200 zł za pracownika."]
+  ];
+}
+function tutHTML(){
+  const T=tutSlides(), i=Math.min(S.tut,T.length-1), t=T[i], last=i===T.length-1;
+  return `<div class="mbox" style="max-width:560px;margin-top:8vh;text-align:center"><div style="font-size:2.6rem">${t[0]}</div><div class="mt serif" style="font-size:1.5rem;letter-spacing:0">${t[1]}</div>
+    <p style="line-height:1.5;margin:10px 4px 14px">${t[2]}</p>
+    <div class="dots">${T.map((_,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</div>
+    <div class="row" style="margin-top:12px"><button class="sec" data-t="skip">Pomiń</button>${i>0?`<button class="sec" data-t="prev">Wstecz</button>`:""}<button class="main" data-t="next">${last?"Zaczynamy":"Dalej"}</button></div></div>`;
+}
+function lvlHTML(){
+  const L=[[1,"Poziom 1 gry","Poziom 1 aplikacji: zakupy pojedynczych surowców, tak jak dotychczas."],[2,"Poziomy 2 i 3 gry","Poziom 2 aplikacji: surowce krytyczne kupuje się tylko w paletach: mąka po 4 szt., cukier po 3 szt., jajka po 2 szt. (lub ich wielokrotność)."]];
+  return `<div class="mbox" style="max-width:640px;margin-top:6vh"><div class="mhead"><div class="mt serif" style="font-size:2.2rem;letter-spacing:0">Wypiecz zysk</div><div class="msub">Wybierz poziom gry</div></div>${L.map(l=>`<button class="lv" data-lvl="${l[0]}"><span class="serif">${l[1]}</span><small>${l[2]}</small></button>`).join("")}<p class="note" style="text-align:center;margin:12px 0 2px;color:var(--mute);font-size:.85rem">Poziom 1 aplikacji obowiązuje w poziomie 1 gry, a w poziomach 2 i 3 gry obowiązuje poziom 2 aplikacji.</p></div>`;
+}
+function invTotal(cur){return MATS.reduce((a,m,i)=>a+S.inv.qty[i]*cur[i],0);}
+function invHTML(cur){
+  const iv=S.inv, w=iv.workers||0, tot=invTotal(cur), c=invCost(tot,w);
+  const items=MATS.map((m,i)=>`<div class="mi"><span class="sw" style="background:${m.c}"></span><div class="mn serif">${m.n}</div><div class="mp">${cur[i]} zł / szt.</div>
+    <div class="qty"><button class="minus" data-ii="${i}" data-d="-1" aria-label="Odejmij ${m.n}" ${iv.qty[i]?"":"disabled"}>−</button><span class="v serif">${iv.qty[i]}</span><button data-ii="${i}" data-d="1" aria-label="Dodaj ${m.n}">+</button></div></div>`).join("")
+    +`<div class="mi"><span class="sw" style="background:var(--frame)"></span><div class="mn serif">Pracownik</div><div class="mp">${WORKER} zł / os. (stała kwota)</div>
+    <div class="qty"><button class="minus" data-w="1" data-d="-1" aria-label="Odejmij pracownika" ${w?"":"disabled"}>−</button><span class="v serif">${w}</span><button data-w="1" data-d="1" aria-label="Dodaj pracownika">+</button></div></div>`;
+  const done=iv.done.length?`<div class="rule" style="margin-top:10px">Rozliczeni gracze</div><div class="dn">${iv.done.map(d=>`<span>Gracz ${d.n}</span><span>zapasy ${d.value} zł · pracownicy ${d.workers||0} · razem ${d.cost} zł</span>`).join("")}</div>`:"";
+  return `<div class="mbox"><div class="mhead"><div class="mt serif">INWENTARYZACJA</div><div class="msub">Półrocze ${Math.ceil(S.round/6)} · koniec rundy ${S.round} · ceny z tej rundy</div></div>
+    <div class="rule">Gracz ${iv.done.length+1}: zaznacz, co masz w magazynie</div>
+    <div class="mgrid">${items}</div>
+    <div class="msum">
+      <div><div class="lbl">Wartość zapasów</div><div class="tot serif">${tot} zł</div></div>
+      <div><div class="lbl">20% zaokrąglone w górę do 50 zł</div><div class="tot serif">${c.rounded} zł</div><div class="cap">20% = ${Math.round(c.pct*100)/100} zł</div></div>
+      <div><div class="lbl">Pracownicy</div><div class="tot serif">${c.work} zł</div><div class="cap">${w} × ${WORKER} zł</div></div>
+      <div class="big"><div class="lbl">Koszt inwentaryzacji razem</div><div class="tot serif">${c.total} zł</div></div>
+    </div>
+    <div class="row"><button class="sec" data-act="clr">Wyczyść</button><button class="main" data-act="next">Zatwierdź i następny gracz ➡</button><button class="sec" data-act="close">Zamknij</button></div>
+    ${done}</div>`;
+}
+document.getElementById("next").onclick=()=>{
+  S.cart=null;
+  S.hist.push(S.plans[S.round-1]||nextPrices(S.hist[S.hist.length-1],S.hist[S.hist.length-2]));S.round++;
+  const p=makePlan(S.hist[S.hist.length-1],S.hist[S.hist.length-2]);
+  S.plans.push(p.prices);S.hints.push(p.hints);
+  if(S.round%6===0){S.inv=newInv();S.invOpen=true;}else{S.inv=null;S.invOpen=false;}
+  render();
+};
+document.getElementById("undo").onclick=()=>{
+  S.cart=null;S.inv=null;S.invOpen=false;
+  if(S.hist.length>1){S.hist.pop();S.plans.pop();S.hints.pop();S.round--;}
+  render();
+};
+// Natywne okno confirm() bywa blokowane w osadzonej stronie, więc potwierdzenie jest na samym przycisku.
+let resetTimer=null;
+document.getElementById("reset").onclick=()=>{
+  const b=document.getElementById("reset");
+  if(resetTimer){clearTimeout(resetTimer);resetTimer=null;b.textContent="Nowa gra";S=fresh();render();return;}
+  b.textContent="Na pewno? Kliknij jeszcze raz";
+  resetTimer=setTimeout(()=>{resetTimer=null;b.textContent="Nowa gra";},4000);
+};
+document.getElementById("grid").onclick=e=>{
+  const b=e.target.closest("button[data-i]");if(!b)return;
+  const i=+b.dataset.i;S.cart[i]=Math.max(0,S.cart[i]+ +b.dataset.d*pack(i));render();
+};
+document.getElementById("cart").addEventListener("input",e=>{
+  if(e.target.id!=="paid")return;
+  S.paid=e.target.value;
+  const cur=S.hist[S.hist.length-1];
+  const total=MATS.reduce((a,m,i)=>a+S.cart[i]*cur[i],0);
+  document.getElementById("chg").innerHTML=chgHTML(total);
+  document.getElementById("clr").disabled=!(total||S.paid);
+  save();
+});
+document.getElementById("cart").onclick=e=>{
+  if(e.target.id==="clr"){S.cart=null;render();}
+};
+document.getElementById("tut").onclick=e=>{
+  const b=e.target.closest("button[data-t]");if(!b)return;
+  const n=tutSlides().length,a=b.dataset.t;
+  if(a==="next"){S.tut=S.tut+1>=n?null:S.tut+1;}
+  else if(a==="prev"){S.tut=Math.max(0,S.tut-1);}
+  else{S.tut=null;}
+  render();
+};
+document.getElementById("help").onclick=()=>{S.tut=0;render();};
+document.getElementById("lvl").onclick=e=>{const b=e.target.closest("button[data-lvl]");if(!b)return;S.level=+b.dataset.lvl;S.tut=0;render();};
+document.getElementById("alert").onclick=e=>{
+  if(e.target.id==="openinv"){if(!S.inv)S.inv=newInv();S.invOpen=true;render();}
+};
+document.getElementById("inv").onclick=e=>{
+  const b=e.target.closest("button");if(!b||!S.inv)return;
+  const cur=S.hist[S.hist.length-1];
+  if(b.dataset.w!==undefined){S.inv.workers=Math.max(0,(S.inv.workers||0)+ +b.dataset.d);}
+  else if(b.dataset.ii!==undefined){const i=+b.dataset.ii;S.inv.qty[i]=Math.max(0,S.inv.qty[i]+ +b.dataset.d);}
+  else if(b.dataset.act==="clr"){S.inv.qty=MATS.map(()=>0);S.inv.workers=0;}
+  else if(b.dataset.act==="next"){const v=invTotal(cur),w=S.inv.workers||0;S.inv.done.push({n:S.inv.done.length+1,value:v,workers:w,cost:invCost(v,w).total});S.inv.qty=MATS.map(()=>0);S.inv.workers=0;}
+  else if(b.dataset.act==="close"){S.invOpen=false;}
+  render();
+};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(typeof S.tut==="number"){S.tut=null;render();}else if(S.invOpen){S.invOpen=false;render();}}});
+S=load();render();
+</script>
+</body>
+</html>
